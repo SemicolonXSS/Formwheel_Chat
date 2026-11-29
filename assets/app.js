@@ -1295,10 +1295,12 @@ window.sendMessage = async function(){
   const input =
     $("messageInput");
 
-  const text =
-    input.value.trim();
+  const draft=input.value;
+  const text = draft.trim();
+  const roomId=currentRoomId,chatType=currentChatType,sender=currentUser.uid;
+  const sameChat=()=>currentUser?.uid===sender&&currentRoomId===roomId&&currentChatType===chatType;
 
-  if(!text){
+  if(!text||text.length>2000){
     return;
   }
 
@@ -1311,7 +1313,7 @@ window.sendMessage = async function(){
       await handleCommand(text);
 
     if(commandResult){
-      input.value = "";
+      if(sameChat()&&input.value===draft)input.value = "";
       stopTyping();
       return;
     }
@@ -1319,10 +1321,11 @@ window.sendMessage = async function(){
   }
 
 
+  if(!sameChat())return;
   const path =
-    currentChatType === "public"
+    chatType === "public"
     ? "chat/public/messages"
-    : `chatRooms/${currentRoomId}/messages`;
+    : `chatRooms/${roomId}/messages`;
 
   const messageRef =
     push(ref(db,path));
@@ -1357,13 +1360,14 @@ window.sendMessage = async function(){
   );
 
 
+  if(sameChat()&&input.value===draft){input.value="";stopTyping();}
   /* ROOM SIDEBAR */
 
-  if(currentChatType === "room"){
+  if(chatType === "room"){
 
     const roomSnap =
       await get(
-        ref(db,`chatRooms/${currentRoomId}`)
+        ref(db,`chatRooms/${roomId}`)
       );
 
     if(roomSnap.exists()){
@@ -1379,21 +1383,21 @@ window.sendMessage = async function(){
       Object.keys(members).forEach(uid => {
 
         updates[
-          `userChatMeta/${uid}/${currentRoomId}/lastMessage`
+          `userChatMeta/${uid}/${roomId}/lastMessage`
         ] = text;
 
         updates[
-          `userChatMeta/${uid}/${currentRoomId}/lastMessageAt`
+          `userChatMeta/${uid}/${roomId}/lastMessageAt`
         ] = now;
 
       });
 
       updates[
-        `chatRooms/${currentRoomId}/lastMessage`
+        `chatRooms/${roomId}/lastMessage`
       ] = text;
 
       updates[
-        `chatRooms/${currentRoomId}/lastMessageAt`
+        `chatRooms/${roomId}/lastMessageAt`
       ] = now;
 
       await update(
@@ -1403,8 +1407,8 @@ window.sendMessage = async function(){
 
     }
 
-    allRooms[currentRoomId] = {
-      ...(allRooms[currentRoomId] || {}),
+    allRooms[roomId] = {
+      ...(allRooms[roomId] || {}),
       lastMessage:text,
       lastMessageAt:now
     };
@@ -2155,18 +2159,12 @@ const originalSendMessage =
  * 실제 전송 전에 Ban을 확인하도록
  * sendMessage를 다시 정의한다.
  */
-window.sendMessage =
-async function(){
-
-  const banned =
-    await checkBan();
-
-  if(banned){
-    return;
-  }
-
-  return originalSendMessage();
-
+let sendPending=false;
+window.sendMessage = async function(){
+ if(sendPending||!currentUser)return;
+ const uid=currentUser.uid,room=currentRoomId,type=currentChatType,draft=$("messageInput").value;
+ sendPending=true;
+ try{if(await checkBan())return;if(currentUser?.uid!==uid||currentRoomId!==room||currentChatType!==type||$("messageInput").value!==draft)return;await originalSendMessage();}catch(e){console.error(e);alert("전송 또는 목록 갱신 실패: 채팅 기록을 확인해 주세요.");}finally{sendPending=false;}
 };
 
 
