@@ -68,7 +68,7 @@
         </div>
 
         <input
-          id="roomSearchInput"
+          id="roomSearchInput" aria-label="채팅방 검색"
           class="roomSearch"
           placeholder="채팅방 검색..."
           oninput="renderRoomList()"
@@ -101,7 +101,7 @@
         <div class="chatHeaderLeft">
 
           <button
-            class="mobileMenuBtn"
+            class="mobileMenuBtn" aria-label="채팅방 메뉴"
             onclick="toggleMobileSidebar()">
             ☰
           </button>
@@ -133,7 +133,7 @@
 
       <div id="messages" class="messages"></div>
 
-      <div id="typing" class="typing"></div>
+      <div id="typing" class="typing" role="status"></div>
 
       <div style="position:relative;">
 
@@ -176,13 +176,13 @@
         <div class="composer">
 
           <button
-            class="iconBtn"
+            class="iconBtn" aria-label="이모지 선택"
             onclick="toggleEmoji()">
             😊
           </button>
 
           <textarea
-            id="messageInput"
+            id="messageInput" aria-label="메시지 입력"
             class="composerInput"
             maxlength="2000"
             placeholder="메시지를 입력하세요..."
@@ -190,7 +190,7 @@
             oninput="handleTyping()"></textarea>
 
           <button
-            class="sendBtn"
+            class="sendBtn" aria-label="메시지 보내기"
             onclick="sendMessage()">
             ➤
           </button>
@@ -212,7 +212,7 @@
         </div>
 
         <input
-          id="userSearchInput"
+          id="userSearchInput" aria-label="사용자 검색"
           class="userSearch"
           placeholder="사용자 검색..."
           oninput="renderUsers()">
@@ -268,7 +268,7 @@
     </div>
 
     <div class="field">
-      <label>채팅방 이름</label>
+      <label for="createRoomName">채팅방 이름</label>
       <input id="createRoomName"
              maxlength="30"
              placeholder="예: 게임 이야기">
@@ -305,7 +305,7 @@
     </div>
 
     <div class="field">
-      <label>방 코드</label>
+      <label for="joinRoomCode">방 코드</label>
 
       <input
         id="joinRoomCode"
@@ -350,7 +350,7 @@
     </div>
 
     <textarea
-      id="editInput"
+      id="editInput" maxlength="2000" aria-label="수정할 메시지"
       style="width:100%;min-height:110px;border:1px solid #ddd;border-radius:10px;padding:10px;resize:vertical;"></textarea>
 
     <div class="modalActions">
