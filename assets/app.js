@@ -1438,6 +1438,7 @@ window.sendMessage = async function(){
 window.handleMessageKey =
 function(event){
 
+  if(event.isComposing || event.keyCode === 229 || event.repeat)return;
   if(event.key === "Enter" && !event.shiftKey){
 
     event.preventDefault();
@@ -1524,12 +1525,13 @@ function(id,text){
 window.saveEditedMessage =
 async function(){
 
-  if(!editingMessageId){
+  if(!currentUser || !editingMessageId){
     return;
   }
 
   const text =
     $("editInput").value.trim();
+  if(text.length>2000)return;
 
   if(!text){
     return;
@@ -1650,10 +1652,9 @@ function(emoji){
   const value =
     input.value;
 
-  input.value =
-    value.substring(0,start) +
-    emoji +
-    value.substring(end);
+  const next = value.substring(0,start) + emoji + value.substring(end);
+  if(next.length > input.maxLength && input.maxLength >= 0)return;
+  input.value = next;
 
   input.focus();
 
