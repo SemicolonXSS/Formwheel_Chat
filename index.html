@@ -131,7 +131,7 @@
       </div>
 
 
-      <div id="messages" class="messages"></div>
+      <details id="fwChatFind" style="padding:8px 12px"><summary>현재 채팅에서 찾기</summary><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><input type="search" id="fwChatQuery" aria-label="현재 채팅 검색어" placeholder="불러온 메시지만 검색" maxlength="100" style="flex:1;min-width:120px;padding:9px;font-size:16px"><button type="button" id="fwChatPrev" disabled aria-label="이전 검색 결과">↑</button><button type="button" id="fwChatNext" disabled aria-label="다음 검색 결과">↓</button></div><p id="fwChatSearchStatus" role="status" style="margin:6px 0;font-size:13px"></p></details><div id="messages" class="messages"></div>
 
       <div id="typing" class="typing" role="status"></div>
 
@@ -489,6 +489,13 @@
 <style id="secol-share-style">#secol-share-link{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));z-index:8000;border:1px solid #aab3c4;border-radius:999px;padding:9px 13px;background:#fff;color:#172033;font:600 13px system-ui;box-shadow:0 2px 10px #0002;cursor:pointer}#secol-share-link:focus-visible{outline:3px solid #e87920;outline-offset:3px}#secol-share-status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}</style>
 <button type="button" id="secol-share-link" aria-label="현재 프로젝트 링크 공유">🔗 공유</button><span id="secol-share-status" role="status" aria-live="polite"></span>
 <script>(function(){const b=document.getElementById('secol-share-link'),status=document.getElementById('secol-share-status');if(!b||!status)return;b.addEventListener('click',async()=>{const url=location.origin+location.pathname;try{if(navigator.share){await navigator.share({title:document.title,url});status.textContent='공유 메뉴를 열었습니다.';return}if(navigator.clipboard&&isSecureContext){await navigator.clipboard.writeText(url);status.textContent='프로젝트 주소가 복사되었습니다.';b.textContent='✓ 복사됨';setTimeout(()=>b.textContent='🔗 공유',2000);return}window.prompt('프로젝트 주소를 복사하세요',url);status.textContent='주소를 확인하세요.'}catch(e){if(e.name!=='AbortError'){window.prompt('프로젝트 주소를 복사하세요',url);status.textContent='주소를 확인하세요.'}}})})();</script>
+<style>#fwChatFind button{min-width:44px;min-height:44px}#fwChatFind summary{cursor:pointer}#messages .fw-chat-match .bubble{outline:2px solid #a39d42;outline-offset:2px}#messages .fw-chat-current .bubble{outline:3px solid #3884df;outline-offset:3px}#messages .fw-chat-current.systemMessage{outline:2px solid #3884df}#fwChatFind input:focus-visible,#fwChatFind button:focus-visible{outline:2px solid #3884df}</style>
+<script>(()=>{const $=id=>document.getElementById(id),root=$('fwChatFind'),container=$('messages'),input=$('fwChatQuery'),prev=$('fwChatPrev'),next=$('fwChatNext'),status=$('fwChatSearchStatus');let matches=[],index=-1;
+function normalize(s){return s.normalize('NFC').toLocaleLowerCase()}
+function show(){matches.forEach((n,i)=>n.classList.toggle('fw-chat-current',i===index));prev.disabled=next.disabled=!matches.length;status.textContent=!input.value.trim()?'현재 불러온 메시지에서만 검색합니다.':matches.length?(index+1)+' / '+matches.length+'개 결과':'일치하는 메시지가 없습니다.'}
+function find(){const current=matches[index];container.querySelectorAll('.fw-chat-match,.fw-chat-current').forEach(n=>n.classList.remove('fw-chat-match','fw-chat-current'));const q=normalize(input.value.trim());matches=q&&root.open?[...container.querySelectorAll('.message,.systemMessage')].filter(n=>normalize((n.querySelector('.bubble')||n).textContent||'').includes(q)):[];matches.forEach(n=>n.classList.add('fw-chat-match'));index=matches.length?Math.max(0,matches.indexOf(current)):-1;show()}
+function move(dir){if(!matches.length)return;index=(index+dir+matches.length)%matches.length;show();matches[index].scrollIntoView({block:'nearest',behavior:'instant'})}
+input.addEventListener('input',find);input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();move(e.shiftKey?-1:1)}});prev.onclick=()=>move(-1);next.onclick=()=>move(1);root.addEventListener('toggle',()=>{if(!root.open)input.value='';find()});new MutationObserver(()=>{if(root.open&&input.value.trim())find()}).observe(container,{childList:true,subtree:true,characterData:true});new MutationObserver(()=>{input.value='';find()}).observe($('chatTitle'),{childList:true,subtree:true,characterData:true});show()})();</script>
 </body>
 </html>
 
